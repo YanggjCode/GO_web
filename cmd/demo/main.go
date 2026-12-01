@@ -14,7 +14,11 @@ import (
 
 func main() {
 	cfg := config.Load()
-	store := database.Connect()
+	store, err := database.Connect(cfg.SQLitePath)
+	if err != nil {
+		log.Fatalf("open sqlite: %v", err)
+	}
+	defer store.Close()
 	todoService := services.NewTodoService(store)
 	todoHandler := handlers.NewTodoHandler(todoService)
 	authService := services.NewAuthService()

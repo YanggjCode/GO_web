@@ -2,6 +2,7 @@ package services
 
 import (
 	"errors"
+	"path/filepath"
 	"testing"
 
 	"demo-go-rebuild/internal/database"
@@ -9,7 +10,12 @@ import (
 )
 
 func TestTodoServiceCRUD(t *testing.T) {
-	svc := NewTodoService(database.Connect())
+	store, err := database.Connect(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+	svc := NewTodoService(store)
 
 	if _, err := svc.Create(&models.CreateTodoRequest{Title: "  "}); !errors.Is(err, ErrEmptyTitle) {
 		t.Fatalf("empty title error = %v", err)
@@ -72,5 +78,33 @@ func TestTodoServiceCRUD(t *testing.T) {
 	}
 	if len(list) != 0 {
 		t.Fatalf("list after delete = %+v", list)
+	}
+}
+
+func TestTodoPersistsAcrossReconnect(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "demo.db")
+	store, err := database.Connect(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc := NewTodoService(store)
+	if _, err := svc.Create(&models.CreateTodoRequest{Title: "重启还在"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	store, err = database.Connect(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+	list, err := NewTodoService(store).List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(list) != 1 || list[0].Title != "重启还在" {
+		t.Fatalf("after reopen = %+v", list)
 	}
 }

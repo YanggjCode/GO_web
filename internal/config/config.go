@@ -4,6 +4,7 @@ import "os"
 
 type Config struct {
 	ServerPort string
+	SQLitePath string
 }
 
 func Load() *Config {
@@ -11,5 +12,12 @@ func Load() *Config {
 	if port == "" {
 		port = "8090"
 	}
-	return &Config{ServerPort: port}
+	path := os.Getenv("SQLITE_PATH")
+	if path == "" {
+		path = "./demo.db"
+	}
+	return &Config{
+		ServerPort: port,
+		SQLitePath: path,
+	}
 }

@@ -64,6 +64,7 @@ Git 快照：标签 `step-2`（与 `step-1` 分开，便于对照学习）。
 - 第 2 步：`docs/step-2.md`（标签 `step-2`）
 - 第 3 步：`docs/step-3.md`（标签 `step-3`）
 - 第 4 步：`docs/step-4.md`（标签 `step-4`）
+- 第 5 步：`docs/step-5.md`（标签 `step-5`）
 
 ## 第 3 步
 
@@ -83,13 +84,23 @@ Git 快照：标签 `step-2`（与 `step-1` 分开，便于对照学习）。
 
 对照正式项目：`internal/middleware/auth_middleware.go` + `POST /api/v1/auth/login`。
 
-## 第 4 步（当前）
+## 第 4 步
 
 详细清单见 `docs/step-4.md`。
 
 加上页面：`web/index.html` + `app.js` + `style.css`。根路径 `/` 打开待办页。页面 `fetch` 现有 API，token 存在浏览器 `localStorage`。
 
 没有新的业务接口。对照正式项目：`web/src/api` 调 `/api/v1`。
+
+## 第 5 步（当前）
+
+详细清单见 `docs/step-5.md`。
+
+`internal/database` 从内存切片换成 SQLite 文件。默认路径 `./demo.db`，可用 `SQLITE_PATH` 覆盖。驱动是 `modernc.org/sqlite`（纯 Go，Windows 不用 CGO）。
+
+页面和 API 没变。重启进程后待办还在；登录 token 仍在内存，要重新登录。
+
+对照正式项目：还是 services 调 database，只是库从 Postgres 换成了本机文件。
 
 ## 之后每加一层
 

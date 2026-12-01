@@ -23,11 +23,14 @@ func NewTodoService(store *database.Store) *TodoService {
 }
 
 func (s *TodoService) List() ([]models.Todo, error) {
-	return s.store.ListTodos(), nil
+	return s.store.ListTodos()
 }
 
 func (s *TodoService) Get(id uint) (*models.Todo, error) {
-	todo, ok := s.store.GetTodo(id)
+	todo, ok, err := s.store.GetTodo(id)
+	if err != nil {
+		return nil, err
+	}
 	if !ok {
 		return nil, ErrNotFound
 	}
@@ -40,7 +43,10 @@ func (s *TodoService) Create(req *models.CreateTodoRequest) (*models.Todo, error
 		return nil, ErrEmptyTitle
 	}
 
-	todo := s.store.CreateTodo(title)
+	todo, err := s.store.CreateTodo(title)
+	if err != nil {
+		return nil, err
+	}
 	return &todo, nil
 }
 
@@ -58,7 +64,10 @@ func (s *TodoService) Update(id uint, req *models.UpdateTodoRequest) (*models.To
 		title = &trimmed
 	}
 
-	todo, ok := s.store.UpdateTodo(id, title, req.Done)
+	todo, ok, err := s.store.UpdateTodo(id, title, req.Done)
+	if err != nil {
+		return nil, err
+	}
 	if !ok {
 		return nil, ErrNotFound
 	}
@@ -66,7 +75,11 @@ func (s *TodoService) Update(id uint, req *models.UpdateTodoRequest) (*models.To
 }
 
 func (s *TodoService) Delete(id uint) error {
-	if ok := s.store.DeleteTodo(id); !ok {
+	ok, err := s.store.DeleteTodo(id)
+	if err != nil {
+		return err
+	}
+	if !ok {
 		return ErrNotFound
 	}
 	return nil

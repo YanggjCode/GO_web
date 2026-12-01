@@ -8,9 +8,9 @@
   </defs>
 <rect width="1480" height="1400" fill="#f8fafc"/>
 <rect x="0" y="0" width="1480" height="88" fill="#0f172a"/>
-<text x="40" y="38" font-size="26" font-weight="700" fill="#ffffff" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">demo-go-rebuild  ·  最小架构（第 4 版）</text>
-<text x="40" y="66" font-size="14" font-weight="400" fill="#cbd5e1" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">第 4 版加上页面。浏览器打开 / ，页面用 fetch 调 /api/v1，和正式项目 web 调 server 是同一关系。</text>
-<text x="40" y="122" font-size="16" font-weight="700" fill="#334155" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">页面不是新架构，只是调用方从 curl 换成了浏览器。</text>
+<text x="40" y="38" font-size="26" font-weight="700" fill="#ffffff" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">demo-go-rebuild  ·  最小架构（第 5 版）</text>
+<text x="40" y="66" font-size="14" font-weight="400" fill="#cbd5e1" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">第 5 版把待办写入 SQLite。页面和接口没变；重启后再登录，列表还在。token 仍在内存。</text>
+<text x="40" y="122" font-size="16" font-weight="700" fill="#334155" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">database 从内存切片换成了文件。handlers / 页面这一层都不用改。</text>
 <rect x="40" y="150" width="1400" height="280" rx="18" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
 <text x="60" y="184" font-size="18" font-weight="700" fill="#1e1b4b" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">一次请求怎么走</text>
 <rect x="56" y="210" width="150" height="90" rx="12" fill="#fb7185" stroke="#be123c" stroke-width="1.5"/>
@@ -30,7 +30,7 @@
 <text x="910" y="270" font-size="12" font-weight="400" fill="#334155" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">Todo / Auth 规则</text>
 <rect x="1116" y="210" width="280" height="90" rx="12" fill="#fdba74" stroke="#c2410c" stroke-width="1.5"/>
 <text x="1130" y="246" font-size="15" font-weight="700" fill="#0f172a" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">database / token 表</text>
-<text x="1130" y="270" font-size="12" font-weight="400" fill="#334155" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">Todo 内存列表；token 也在内存</text>
+<text x="1130" y="270" font-size="12" font-weight="400" fill="#334155" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">Todo 在 SQLite；token 仍在内存</text>
 <line x1="206" y1="255" x2="246" y2="255" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
 <line x1="406" y1="255" x2="446" y2="255" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
 <line x1="636" y1="255" x2="676" y2="255" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
@@ -38,7 +38,7 @@
 <line x1="1076" y1="255" x2="1116" y2="255" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
 <rect x="56" y="320" width="300" height="86" rx="12" fill="#e9d5ff" stroke="#7c3aed" stroke-width="1.5"/>
 <text x="72" y="350" font-size="14" font-weight="700" fill="#0f172a" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">config  （启动时读一次）</text>
-<text x="72" y="374" font-size="12" font-weight="400" fill="#475569" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">端口从配置来</text>
+<text x="72" y="374" font-size="12" font-weight="400" fill="#475569" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">端口 + SQLite 文件路径</text>
 <rect x="376" y="320" width="300" height="86" rx="12" fill="#fbcfe8" stroke="#be185d" stroke-width="1.5"/>
 <text x="392" y="350" font-size="14" font-weight="700" fill="#0f172a" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">pkg/response</text>
 <text x="392" y="374" font-size="12" font-weight="400" fill="#475569" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">多了 401 Unauthorized</text>
@@ -59,7 +59,7 @@
 <rect x="760" y="486" width="340" height="104" rx="12" fill="#fdba74" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="776" y="518" font-size="15" font-weight="700" fill="#0f172a" font-family="Consolas, Cascadia Mono, monospace">internal/config/</text>
 <text x="776" y="542" font-size="13" font-weight="400" fill="#475569" font-family="Consolas, Cascadia Mono, monospace">package config</text>
-<text x="776" y="568" font-size="13" font-weight="400" fill="#334155" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">Load() 读端口</text>
+<text x="776" y="568" font-size="13" font-weight="400" fill="#334155" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">Load() 读端口和 SQLITE_PATH</text>
 <rect x="1120" y="486" width="340" height="104" rx="12" fill="#67e8f9" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="1136" y="518" font-size="15" font-weight="700" fill="#0f172a" font-family="Consolas, Cascadia Mono, monospace">internal/middleware/</text>
 <text x="1136" y="542" font-size="13" font-weight="400" fill="#475569" font-family="Consolas, Cascadia Mono, monospace">package middleware</text>
@@ -71,7 +71,7 @@
 <rect x="400" y="606" width="340" height="104" rx="12" fill="#fed7aa" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="416" y="638" font-size="15" font-weight="700" fill="#0f172a" font-family="Consolas, Cascadia Mono, monospace">internal/database/</text>
 <text x="416" y="662" font-size="13" font-weight="400" fill="#475569" font-family="Consolas, Cascadia Mono, monospace">package database</text>
-<text x="416" y="688" font-size="13" font-weight="400" fill="#334155" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">内存列表：查 / 改 / 删</text>
+<text x="416" y="688" font-size="13" font-weight="400" fill="#334155" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">SQLite 文件：查 / 改 / 删</text>
 <rect x="760" y="606" width="340" height="104" rx="12" fill="#fde047" stroke="#cbd5e1" stroke-width="1.2"/>
 <text x="776" y="638" font-size="15" font-weight="700" fill="#0f172a" font-family="Consolas, Cascadia Mono, monospace">internal/services/</text>
 <text x="776" y="662" font-size="13" font-weight="400" fill="#475569" font-family="Consolas, Cascadia Mono, monospace">package services</text>
@@ -84,7 +84,7 @@
 <text x="56" y="758" font-size="15" font-weight="700" fill="#0f172a" font-family="Consolas, Cascadia Mono, monospace">pkg/response/</text>
 <text x="56" y="782" font-size="13" font-weight="400" fill="#475569" font-family="Consolas, Cascadia Mono, monospace">package response</text>
 <text x="56" y="808" font-size="13" font-weight="400" fill="#334155" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">统一 JSON</text>
-<text x="40" y="870" font-size="18" font-weight="700" fill="#0f172a" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">页面：粉=第4版。接口颜色同前：绿1 蓝2 橙3</text>
+<text x="40" y="870" font-size="18" font-weight="700" fill="#0f172a" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">页面：粉=第4版。接口颜色同前：绿1 蓝2 橙3。第5版只换存储。</text>
 <rect x="40" y="890" width="440" height="88" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="2"/>
 <text x="56" y="924" font-size="15" font-weight="700" fill="#0f172a" font-family="Consolas, Cascadia Mono, monospace">GET /   GET /app.js   GET /style.css</text>
 <text x="56" y="956" font-size="13" font-weight="400" fill="#475569" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">第 4 版页面，公开，不含业务数据</text>
@@ -104,7 +104,7 @@
 <text x="976" y="1028" font-size="15" font-weight="700" fill="#0f172a" font-family="Consolas, Cascadia Mono, monospace">DELETE /todos/{id}</text>
 <text x="976" y="1060" font-size="13" font-weight="400" fill="#475569" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">页面删除</text>
 <rect x="40" y="1102" width="1400" height="120" rx="12" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5"/>
-<text x="56" y="1136" font-size="15" font-weight="700" fill="#0f172a" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">第 4 版请求：页面 → cmd/demo → middleware → handlers → services → 存储</text>
-<text x="56" y="1168" font-size="13" font-weight="400" fill="#475569" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">快照：step-1 列表创建；step-2 CRUD；step-3 登录中间件。页面不是 Vue，是最薄的 HTML+JS。</text>
-<text x="56" y="1196" font-size="13" font-weight="400" fill="#475569" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">必须在 demo-go-rebuild 目录运行 go run ./cmd/demo，才能找到 web/ 下的文件。账号 demo / 123456。</text>
+<text x="56" y="1136" font-size="15" font-weight="700" fill="#0f172a" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">第 5 版请求：页面 → cmd/demo → middleware → handlers → services → SQLite</text>
+<text x="56" y="1168" font-size="13" font-weight="400" fill="#475569" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">快照：step-1 列表创建；step-2 CRUD；step-3 登录；step-4 页面；step-5 待办落盘。token 重启仍会丢。</text>
+<text x="56" y="1196" font-size="13" font-weight="400" fill="#475569" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">必须在 demo-go-rebuild 目录运行 go run ./cmd/demo。账号 demo / 123456。数据库文件是 ./demo.db。</text>
 </svg>
