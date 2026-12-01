@@ -33,6 +33,10 @@ func BadRequest(w http.ResponseWriter, message string) {
 	JSON(w, http.StatusBadRequest, 400, message, nil)
 }
 
+func Unauthorized(w http.ResponseWriter, message string) {
+	JSON(w, http.StatusUnauthorized, 401, message, nil)
+}
+
 func NotFound(w http.ResponseWriter, message string) {
 	JSON(w, http.StatusNotFound, 404, message, nil)
 }

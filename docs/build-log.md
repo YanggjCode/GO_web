@@ -42,7 +42,9 @@
 2. 拆出 `internal/config`
 3. 打通 Todo：models → database → services → handlers → pkg/response
 
-## 第 2 步（当前）
+## 第 2 步
+
+Git 快照：标签 `step-2`（与 `step-1` 分开，便于对照学习）。
 
 在同一条请求线上补齐按编号的查、改、删。`main` 多注册 3 条路由。
 
@@ -56,7 +58,32 @@
 
 新增类型：`models.UpdateTodoRequest`。新增响应函数：`response.NotFound`。
 
+每一步上传前必须有对应 `docs/step-N.md`，写清：加了哪些文件、加了哪些接口、怎么测。
+
+- 第 1 步：`docs/step-1.md`（标签 `step-1`）
+- 第 2 步：`docs/step-2.md`（标签 `step-2`）
+- 第 3 步：`docs/step-3.md`（标签 `step-3`）
+
+## 第 3 步（当前）
+
+详细清单见 `docs/step-3.md`。
+
+在 handlers 前面加一道门：`internal/middleware`。health 和 login 公开，其余要 `Authorization: Bearer <token>`。
+
+浏览器打开根路径 `/` 以前会 404（没注册首页）。现已补 `GET /` 说明页。测第 3 步请用 `/api/v1/health`（200）和未登录的 `/api/v1/todos`（401）。
+
+固定账号：`demo` / `123456`。token 存在 AuthService 的内存 map 里，重启失效。不是 JWT。
+
+| 接口 | 是否要 token | Handler | Service | 返回 |
+|---|---|---|---|---|
+| POST /api/v1/auth/login | 否 | AuthHandler.Login | AuthService.Login | `{token, user}`；密码错 401 |
+| GET /api/v1/auth/me | 是 | AuthHandler.Me | 无（从 context 取用户名） | `{username}` |
+| 全部 /todos* | 是 | 同第 1/2 步 | 同第 1/2 步 | 没 token 或 token 无效 → 401 |
+
+对照正式项目：`internal/middleware/auth_middleware.go` + `POST /api/v1/auth/login`。
+
 ## 之后每加一层
 
 - 改 `docs/architecture.svg`
 - 在本文件追加一节：加了什么、对应哪些目录/函数
+- 用新的 git 标签与上一版分开（step-1 / step-2 / …）
