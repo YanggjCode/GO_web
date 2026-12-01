@@ -21,6 +21,9 @@ func main() {
 	mux.HandleFunc("GET /api/v1/health", todoHandler.Health)
 	mux.HandleFunc("GET /api/v1/todos", todoHandler.List)
 	mux.HandleFunc("POST /api/v1/todos", todoHandler.Create)
+	mux.HandleFunc("GET /api/v1/todos/{id}", todoHandler.Get)
+	mux.HandleFunc("PATCH /api/v1/todos/{id}", todoHandler.Update)
+	mux.HandleFunc("DELETE /api/v1/todos/{id}", todoHandler.Delete)
 
 	addr := ":" + cfg.ServerPort
 	fmt.Printf("demo-go-rebuild listening on %s\n", addr)

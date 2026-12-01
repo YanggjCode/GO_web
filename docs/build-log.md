@@ -6,7 +6,7 @@
 - 新建空目录 `demo-go-rebuild/`
 - 设计图：`docs/architecture.svg`（第 0 版）
 
-## 第 1 步（当前）
+## 第 1 步
 
 最小 Todo 服务已可运行。`main` 组装顺序：
 
@@ -41,6 +41,20 @@
 1. `cmd/demo` 能响应 health
 2. 拆出 `internal/config`
 3. 打通 Todo：models → database → services → handlers → pkg/response
+
+## 第 2 步（当前）
+
+在同一条请求线上补齐按编号的查、改、删。`main` 多注册 3 条路由。
+
+| 接口 | Handler | Service | Store | 返回 |
+|---|---|---|---|---|
+| GET /api/v1/todos/{id} | TodoHandler.Get | TodoService.Get | Store.GetTodo | 一条 `Todo`；不存在则 404 |
+| PATCH /api/v1/todos/{id} | TodoHandler.Update | TodoService.Update | Store.UpdateTodo | 更新后的 `Todo`。`title`、`done` 可只传一个；都没传则 400；标题为空则 400 |
+| DELETE /api/v1/todos/{id} | TodoHandler.Delete | TodoService.Delete | Store.DeleteTodo | `{"id"}`；不存在则 404 |
+
+编号不是正整数时返回 400，`message` 为「无效的待办编号」。存储仍是内存列表。
+
+新增类型：`models.UpdateTodoRequest`。新增响应函数：`response.NotFound`。
 
 ## 之后每加一层
 

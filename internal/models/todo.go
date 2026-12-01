@@ -12,3 +12,8 @@ type Todo struct {
 type CreateTodoRequest struct {
 	Title string `json:"title"`
 }
+
+type UpdateTodoRequest struct {
+	Title *string `json:"title"`
+	Done  *bool   `json:"done"`
+}

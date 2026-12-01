@@ -1,11 +1,17 @@
 package services
 
 import (
-	"fmt"
+	"errors"
 	"strings"
 
 	"demo-go-rebuild/internal/database"
 	"demo-go-rebuild/internal/models"
+)
+
+var (
+	ErrEmptyTitle = errors.New("标题不能为空")
+	ErrNotFound   = errors.New("待办不存在")
+	ErrNoFields   = errors.New("没有要修改的字段")
 )
 
 type TodoService struct {
@@ -20,12 +26,48 @@ func (s *TodoService) List() ([]models.Todo, error) {
 	return s.store.ListTodos(), nil
 }
 
+func (s *TodoService) Get(id uint) (*models.Todo, error) {
+	todo, ok := s.store.GetTodo(id)
+	if !ok {
+		return nil, ErrNotFound
+	}
+	return &todo, nil
+}
+
 func (s *TodoService) Create(req *models.CreateTodoRequest) (*models.Todo, error) {
 	title := strings.TrimSpace(req.Title)
 	if title == "" {
-		return nil, fmt.Errorf("标题不能为空")
+		return nil, ErrEmptyTitle
 	}
 
 	todo := s.store.CreateTodo(title)
 	return &todo, nil
+}
+
+func (s *TodoService) Update(id uint, req *models.UpdateTodoRequest) (*models.Todo, error) {
+	if req.Title == nil && req.Done == nil {
+		return nil, ErrNoFields
+	}
+
+	var title *string
+	if req.Title != nil {
+		trimmed := strings.TrimSpace(*req.Title)
+		if trimmed == "" {
+			return nil, ErrEmptyTitle
+		}
+		title = &trimmed
+	}
+
+	todo, ok := s.store.UpdateTodo(id, title, req.Done)
+	if !ok {
+		return nil, ErrNotFound
+	}
+	return &todo, nil
+}
+
+func (s *TodoService) Delete(id uint) error {
+	if ok := s.store.DeleteTodo(id); !ok {
+		return ErrNotFound
+	}
+	return nil
 }
