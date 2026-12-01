@@ -63,8 +63,9 @@ Git 快照：标签 `step-2`（与 `step-1` 分开，便于对照学习）。
 - 第 1 步：`docs/step-1.md`（标签 `step-1`）
 - 第 2 步：`docs/step-2.md`（标签 `step-2`）
 - 第 3 步：`docs/step-3.md`（标签 `step-3`）
+- 第 4 步：`docs/step-4.md`（标签 `step-4`）
 
-## 第 3 步（当前）
+## 第 3 步
 
 详细清单见 `docs/step-3.md`。
 
@@ -81,6 +82,14 @@ Git 快照：标签 `step-2`（与 `step-1` 分开，便于对照学习）。
 | 全部 /todos* | 是 | 同第 1/2 步 | 同第 1/2 步 | 没 token 或 token 无效 → 401 |
 
 对照正式项目：`internal/middleware/auth_middleware.go` + `POST /api/v1/auth/login`。
+
+## 第 4 步（当前）
+
+详细清单见 `docs/step-4.md`。
+
+加上页面：`web/index.html` + `app.js` + `style.css`。根路径 `/` 打开待办页。页面 `fetch` 现有 API，token 存在浏览器 `localStorage`。
+
+没有新的业务接口。对照正式项目：`web/src/api` 调 `/api/v1`。
 
 ## 之后每加一层
 

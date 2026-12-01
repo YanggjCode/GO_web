@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>demo-go-rebuild 待办</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="card">
+    <header>
+      <h1>待办</h1>
+      <p class="sub">第 4 步：页面调第 3 步的 API</p>
+    </header>
+
+    <section id="login-panel">
+      <label>用户名 <input id="username" value="demo" autocomplete="username"></label>
+      <label>密码 <input id="password" type="password" value="123456" autocomplete="current-password"></label>
+      <button id="login-btn" type="button">登录</button>
+      <p id="login-error" class="error"></p>
+    </section>
+
+    <section id="app-panel" hidden>
+      <div class="toolbar">
+        <span id="who"></span>
+        <button id="logout-btn" type="button" class="ghost">退出</button>
+      </div>
+      <form id="add-form">
+        <input id="title" placeholder="新待办标题" autocomplete="off">
+        <button type="submit">添加</button>
+      </form>
+      <ul id="list"></ul>
+      <p id="app-error" class="error"></p>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
