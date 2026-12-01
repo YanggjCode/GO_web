@@ -36,14 +36,14 @@ def arrow(x1, y1, x2, y2):
 
 
 dirs = [
-    ("web/", "不是 Go 包", "后台壳：登录页 / 侧栏 / 概览 / 待办"),
+    ("web/", "Vue 3 + Vite", "TDesign 页面，开发端口 3999"),
     ("cmd/demo/", "package main", "组装零件，注册路由，启动服务"),
     ("internal/config/", "package config", "Load() 读端口和 SQLITE_PATH"),
     ("internal/middleware/", "package middleware", "token → 用户 id + 用户名"),
     ("internal/models/", "package models", "User / Todo / ListTodosQuery"),
     ("internal/database/", "package database", "users 表；待办按 user_id 查"),
     ("internal/services/", "package services", "TodoService + AuthService"),
-    ("internal/handlers/", "package handlers", "API + 静态页面"),
+    ("internal/handlers/", "package handlers", "只提供 /api/v1"),
     ("pkg/response/", "package response", "统一 JSON"),
 ]
 colors = ["#fecdd3", "#ddd6fe", "#fdba74", "#67e8f9", "#e9d5ff", "#fed7aa", "#fde047", "#86efac", "#fbcfe8"]
@@ -59,20 +59,20 @@ body = [
   </defs>""",
     '<rect width="1480" height="1400" fill="#f8fafc"/>',
     '<rect x="0" y="0" width="1480" height="88" fill="#0f172a"/>',
-    text(40, 38, "demo-go-rebuild  ·  最小架构（第 8 版）", 26, "#ffffff", "700"),
+    text(40, 38, "demo-go-rebuild  ·  最小架构（第 9 版）", 26, "#ffffff", "700"),
     text(
         40,
         66,
-        "第 8 版把页面铺成后台壳。API 没变。还不是 Vue，也没有 TDesign。",
+        "第 9 版：Vue + TDesign 在 3999，Go API 在 8090。和正式项目 web 调 server 同一关系。",
         14,
         "#cbd5e1",
     ),
-    text(40, 122, "第 4 步是小卡片；这一步才是侧栏 + 顶栏 + 多个视图。", 16, "#334155", "700"),
+    text(40, 122, "浏览器请打开 3999，不要再把 8090 当页面。", 16, "#334155", "700"),
     rect(40, 150, 1400, 280, "#eef2ff", "#6366f1", 2, 18),
     text(60, 184, "一次请求怎么走", 18, "#1e1b4b", "700"),
     rect(56, 210, 150, 90, "#fb7185", "#be123c", 1.5, 12),
     text(70, 246, "页面 web/", 15, "#0f172a", "700"),
-    text(70, 270, "布局里 fetch 调 API", 12, "#334155"),
+    text(70, 270, "Vite 代理 /api", 12, "#334155"),
     rect(246, 210, 160, 90, "#c4b5fd", "#6d28d9", 1.5, 12),
     text(260, 246, "cmd/demo", 15, "#0f172a", "700"),
     text(260, 270, "入口 + 路由", 12, "#334155"),
@@ -118,10 +118,10 @@ for i, (path, pkg, desc) in enumerate(dirs):
 
 body.extend(
     [
-        text(40, 870, "粉框是静态页面。第8版换成后台壳，接口颜色同前。", 18, "#0f172a", "700"),
+        text(40, 870, "粉框改成 Vue 开发服务器。接口颜色同前。", 18, "#0f172a", "700"),
         rect(40, 890, 440, 88, "#ffffff", "#e11d48", 2, 12),
-        text(56, 924, "GET /   GET /app.js   GET /style.css", 15, "#0f172a", "700", "mono"),
-        text(56, 956, "第 8 版后台壳，公开，不含业务数据", 13, "#475569"),
+        text(56, 924, "http://127.0.0.1:3999/   (Vite)", 15, "#0f172a", "700", "mono"),
+        text(56, 956, "第 9 版 Vue 页面，proxy 到 Go /api", 13, "#475569"),
         rect(500, 890, 440, 88, "#ffffff", "#22c55e", 2, 12),
         text(516, 924, "GET  /api/v1/health", 15, "#0f172a", "700", "mono"),
         text(516, 956, "公开，不用登录", 13, "#475569"),
@@ -138,11 +138,11 @@ body.extend(
         text(976, 1028, "DELETE /todos/{id}", 15, "#0f172a", "700", "mono"),
         text(976, 1060, "页面删除", 13, "#475569"),
         rect(40, 1102, 1400, 120, "#fff7ed", "#fb923c", 1.5, 12),
-        text(56, 1136, "第 8 版：页面形状像后台，请求线仍是 token → user_id → SQLite", 15, "#0f172a", "700"),
+        text(56, 1136, "第 9 版：浏览器 → Vite:3999 → 代理 /api → Go:8090 → SQLite", 15, "#0f172a", "700"),
         text(
             56,
             1168,
-            "快照：step-4 小卡片；step-8 后台壳。Vue + TDesign 更后面才对照正式项目 web/。",
+            "快照：step-8 静态壳；step-9 Vue+TDesign。两个进程都要开。账号 demo / 123456。",
             13,
             "#475569",
         ),

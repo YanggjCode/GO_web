@@ -27,8 +27,6 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", handlers.IndexPage)
-	mux.HandleFunc("GET /app.js", handlers.AppScript)
-	mux.HandleFunc("GET /style.css", handlers.AppStyle)
 	mux.HandleFunc("GET /api/v1/health", todoHandler.Health)
 	mux.HandleFunc("POST /api/v1/auth/login", authHandler.Login)
 	mux.Handle("GET /api/v1/auth/me", protect(http.HandlerFunc(authHandler.Me)))

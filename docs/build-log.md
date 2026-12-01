@@ -68,6 +68,7 @@ Git 快照：标签 `step-2`（与 `step-1` 分开，便于对照学习）。
 - 第 6 步：`docs/step-6.md`（标签 `step-6`）
 - 第 7 步：`docs/step-7.md`（标签 `step-7`）
 - 第 8 步：`docs/step-8.md`（标签 `step-8`）
+- 第 9 步：`docs/step-9.md`（标签 `step-9`）
 
 ## 第 3 步
 
@@ -123,13 +124,21 @@ token 仍在内存。密码明文，只为少一层。
 
 对照正式项目：业务数据按当前登录用户过滤。
 
-## 第 8 步（当前）
+## 第 8 步
 
 详细清单见 `docs/step-8.md`。
 
 界面从第 4 步的小卡片换成后台壳：独立登录页、侧栏、顶栏、概览数字。API 没变。仍不是 Vue / TDesign。
 
 对照正式项目：`web/` 的 layout + 多个视图，这里用静态 HTML 先做出形状。
+
+## 第 9 步（当前）
+
+详细清单见 `docs/step-9.md`。
+
+`web/` 换成 Vue 3 + Vite + Vue Router + TDesign。开发时 `pnpm dev` 开 3999，把 `/api` 代理到 Go `:8090`。根路径提示去 Vue。API 没变。
+
+对照正式项目：`web/pnpm dev` 代理到 `server`。
 
 ## 之后每加一层
 
