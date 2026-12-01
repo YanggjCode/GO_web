@@ -65,6 +65,9 @@ Git 快照：标签 `step-2`（与 `step-1` 分开，便于对照学习）。
 - 第 3 步：`docs/step-3.md`（标签 `step-3`）
 - 第 4 步：`docs/step-4.md`（标签 `step-4`）
 - 第 5 步：`docs/step-5.md`（标签 `step-5`）
+- 第 6 步：`docs/step-6.md`（标签 `step-6`）
+- 第 7 步：`docs/step-7.md`（标签 `step-7`）
+- 第 8 步：`docs/step-8.md`（标签 `step-8`）
 
 ## 第 3 步
 
@@ -92,7 +95,7 @@ Git 快照：标签 `step-2`（与 `step-1` 分开，便于对照学习）。
 
 没有新的业务接口。对照正式项目：`web/src/api` 调 `/api/v1`。
 
-## 第 5 步（当前）
+## 第 5 步
 
 详细清单见 `docs/step-5.md`。
 
@@ -101,6 +104,32 @@ Git 快照：标签 `step-2`（与 `step-1` 分开，便于对照学习）。
 页面和 API 没变。重启进程后待办还在；登录 token 仍在内存，要重新登录。
 
 对照正式项目：还是 services 调 database，只是库从 Postgres 换成了本机文件。
+
+## 第 6 步
+
+详细清单见 `docs/step-6.md`。
+
+`GET /api/v1/todos` 增加 `keyword`、`done` 查询参数。handler 读 URL，service 下传，database 拼 `WHERE`。页面加搜索框和全部/未完成/已完成。
+
+对照正式项目：列表接口的 `keyword=` 过滤。
+
+## 第 7 步
+
+详细清单见 `docs/step-7.md`。
+
+用户进 `users` 表。待办带 `user_id`。登录查库，不再写死账号。中间件把用户 id 放进 context，Todo 的 SQL 都加 `WHERE user_id = ?`。对照账号 `other` / `123456`。
+
+token 仍在内存。密码明文，只为少一层。
+
+对照正式项目：业务数据按当前登录用户过滤。
+
+## 第 8 步（当前）
+
+详细清单见 `docs/step-8.md`。
+
+界面从第 4 步的小卡片换成后台壳：独立登录页、侧栏、顶栏、概览数字。API 没变。仍不是 Vue / TDesign。
+
+对照正式项目：`web/` 的 layout + 多个视图，这里用静态 HTML 先做出形状。
 
 ## 之后每加一层
 

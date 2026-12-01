@@ -27,7 +27,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := h.auth.Login(strings.TrimSpace(req.Username), req.Password)
+	token, user, err := h.auth.Login(strings.TrimSpace(req.Username), req.Password)
 	if err != nil {
 		if errors.Is(err, services.ErrBadLogin) {
 			response.Unauthorized(w, err.Error())
@@ -39,7 +39,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 	response.Success(w, models.LoginResponse{
 		Token: token,
-		User:  models.UserResponse{Username: strings.TrimSpace(req.Username)},
+		User:  models.UserResponse{Username: user.Username},
 	})
 }
 

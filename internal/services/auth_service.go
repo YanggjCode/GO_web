@@ -5,41 +5,55 @@ import (
 	"encoding/hex"
 	"errors"
 	"sync"
+
+	"demo-go-rebuild/internal/database"
 )
 
 var ErrBadLogin = errors.New("用户名或密码错误")
 
-type AuthService struct {
-	mu     sync.RWMutex
-	tokens map[string]string
+type AuthUser struct {
+	ID       uint
+	Username string
 }
 
-func NewAuthService() *AuthService {
+type AuthService struct {
+	store  *database.Store
+	mu     sync.RWMutex
+	tokens map[string]AuthUser
+}
+
+func NewAuthService(store *database.Store) *AuthService {
 	return &AuthService{
-		tokens: make(map[string]string),
+		store:  store,
+		tokens: make(map[string]AuthUser),
 	}
 }
 
-func (s *AuthService) Login(username, password string) (token string, err error) {
-	if username != "demo" || password != "123456" {
-		return "", ErrBadLogin
+func (s *AuthService) Login(username, password string) (token string, user AuthUser, err error) {
+	record, ok, err := s.store.GetUserByUsername(username)
+	if err != nil {
+		return "", AuthUser{}, err
+	}
+	if !ok || record.Password != password {
+		return "", AuthUser{}, ErrBadLogin
 	}
 
 	buf := make([]byte, 16)
 	if _, err := rand.Read(buf); err != nil {
-		return "", err
+		return "", AuthUser{}, err
 	}
 	token = hex.EncodeToString(buf)
+	user = AuthUser{ID: record.ID, Username: record.Username}
 
 	s.mu.Lock()
-	s.tokens[token] = username
+	s.tokens[token] = user
 	s.mu.Unlock()
-	return token, nil
+	return token, user, nil
 }
 
-func (s *AuthService) Lookup(token string) (username string, ok bool) {
+func (s *AuthService) Lookup(token string) (AuthUser, bool) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	username, ok = s.tokens[token]
-	return username, ok
+	user, ok := s.tokens[token]
+	return user, ok
 }

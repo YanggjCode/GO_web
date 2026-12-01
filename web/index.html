@@ -3,36 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>demo-go-rebuild 待办</title>
+  <title>demo-go-rebuild</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <main class="card">
-    <header>
-      <h1>待办</h1>
-      <p class="sub">第 4 步：页面调第 3 步的 API</p>
-    </header>
-
-    <section id="login-panel">
+  <section id="login-panel" class="login-screen">
+    <form id="login-form" class="login-card">
+      <p class="brand">GO_web</p>
+      <h1>登录</h1>
+      <p class="sub">第 8 步：后台布局。API 仍是第 7 步那一套。</p>
       <label>用户名 <input id="username" value="demo" autocomplete="username"></label>
       <label>密码 <input id="password" type="password" value="123456" autocomplete="current-password"></label>
-      <button id="login-btn" type="button">登录</button>
+      <button id="login-btn" type="submit">登录</button>
+      <p class="hint">对照账号 other / 123456，两边列表互不可见</p>
       <p id="login-error" class="error"></p>
-    </section>
+    </form>
+  </section>
 
-    <section id="app-panel" hidden>
-      <div class="toolbar">
-        <span id="who"></span>
-        <button id="logout-btn" type="button" class="ghost">退出</button>
+  <section id="app-panel" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="brand">GO_web</div>
+      <nav id="nav">
+        <button type="button" data-view="overview" class="active">概览</button>
+        <button type="button" data-view="todos">待办</button>
+      </nav>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <h1 id="page-title">概览</h1>
+        <div class="topbar-right">
+          <span id="who"></span>
+          <button id="logout-btn" type="button" class="ghost">退出</button>
+        </div>
+      </header>
+      <div class="content">
+        <section id="view-overview">
+          <div class="stats">
+            <button type="button" class="stat" data-jump="" id="stat-all">
+              <span class="stat-label">全部</span>
+              <span class="stat-value" id="stat-all-value">0</span>
+            </button>
+            <button type="button" class="stat" data-jump="false" id="stat-open">
+              <span class="stat-label">未完成</span>
+              <span class="stat-value" id="stat-open-value">0</span>
+            </button>
+            <button type="button" class="stat" data-jump="true" id="stat-done">
+              <span class="stat-label">已完成</span>
+              <span class="stat-value" id="stat-done-value">0</span>
+            </button>
+          </div>
+          <p class="hint">点卡片会跳到对应筛选后的待办列表。</p>
+        </section>
+        <section id="view-todos" hidden>
+          <form id="search-form">
+            <input id="keyword" placeholder="按标题搜索" autocomplete="off">
+            <button type="submit">搜索</button>
+          </form>
+          <div class="filters" id="filters">
+            <button type="button" data-done="" class="active">全部</button>
+            <button type="button" data-done="false">未完成</button>
+            <button type="button" data-done="true">已完成</button>
+          </div>
+          <form id="add-form">
+            <input id="title" placeholder="新待办标题" autocomplete="off">
+            <button type="submit">添加</button>
+          </form>
+          <p id="list-count" class="hint">共 0 条</p>
+          <ul id="list"></ul>
+          <p id="empty-hint" class="hint" hidden>没有匹配的待办</p>
+        </section>
+        <p id="app-error" class="error"></p>
       </div>
-      <form id="add-form">
-        <input id="title" placeholder="新待办标题" autocomplete="off">
-        <button type="submit">添加</button>
-      </form>
-      <ul id="list"></ul>
-      <p id="app-error" class="error"></p>
-    </section>
-  </main>
+    </div>
+  </section>
   <script src="/app.js"></script>
 </body>
 </html>

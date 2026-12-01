@@ -11,7 +11,7 @@ import (
 
 type ctxKey string
 
-const userKey ctxKey = "username"
+const userKey ctxKey = "auth-user"
 
 func RequireToken(auth *services.AuthService) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
@@ -28,19 +28,27 @@ func RequireToken(auth *services.AuthService) func(http.Handler) http.Handler {
 				return
 			}
 
-			username, ok := auth.Lookup(strings.TrimSpace(header[len(prefix):]))
+			user, ok := auth.Lookup(strings.TrimSpace(header[len(prefix):]))
 			if !ok {
 				response.Unauthorized(w, "无效的token")
 				return
 			}
 
-			ctx := context.WithValue(r.Context(), userKey, username)
+			ctx := context.WithValue(r.Context(), userKey, user)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}
 }
 
+func currentUser(r *http.Request) services.AuthUser {
+	user, _ := r.Context().Value(userKey).(services.AuthUser)
+	return user
+}
+
 func Username(r *http.Request) string {
-	username, _ := r.Context().Value(userKey).(string)
-	return username
+	return currentUser(r).Username
+}
+
+func UserID(r *http.Request) uint {
+	return currentUser(r).ID
 }

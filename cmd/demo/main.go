@@ -21,7 +21,7 @@ func main() {
 	defer store.Close()
 	todoService := services.NewTodoService(store)
 	todoHandler := handlers.NewTodoHandler(todoService)
-	authService := services.NewAuthService()
+	authService := services.NewAuthService(store)
 	authHandler := handlers.NewAuthHandler(authService)
 	protect := middleware.RequireToken(authService)
 

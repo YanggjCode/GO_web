@@ -23,18 +23,71 @@ func Connect(path string) (*Store, error) {
 		_ = db.Close()
 		return nil, err
 	}
+	if err := migrate(db); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
+	return &Store{db: db}, nil
+}
+
+func migrate(db *sql.DB) error {
+	if _, err := db.Exec(`
+		CREATE TABLE IF NOT EXISTS users (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			username TEXT NOT NULL UNIQUE,
+			password TEXT NOT NULL
+		)
+	`); err != nil {
+		return err
+	}
+	if _, err := db.Exec(`
+		INSERT OR IGNORE INTO users (username, password) VALUES
+			('demo', '123456'),
+			('other', '123456')
+	`); err != nil {
+		return err
+	}
 	if _, err := db.Exec(`
 		CREATE TABLE IF NOT EXISTS todos (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			user_id INTEGER NOT NULL,
 			title TEXT NOT NULL,
 			done INTEGER NOT NULL DEFAULT 0,
 			created_at TEXT NOT NULL
 		)
 	`); err != nil {
-		_ = db.Close()
-		return nil, err
+		return err
 	}
-	return &Store{db: db}, nil
+	hasUserID, err := hasColumn(db, "todos", "user_id")
+	if err != nil {
+		return err
+	}
+	if !hasUserID {
+		if _, err := db.Exec(`ALTER TABLE todos ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1`); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func hasColumn(db *sql.DB, table, column string) (bool, error) {
+	rows, err := db.Query(`PRAGMA table_info(` + table + `)`)
+	if err != nil {
+		return false, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var cid, notnull, pk int
+		var name, ctype string
+		var dflt any
+		if err := rows.Scan(&cid, &name, &ctype, &notnull, &dflt, &pk); err != nil {
+			return false, err
+		}
+		if name == column {
+			return true, nil
+		}
+	}
+	return false, rows.Err()
 }
 
 func (s *Store) Close() error {
@@ -44,8 +97,36 @@ func (s *Store) Close() error {
 	return s.db.Close()
 }
 
-func (s *Store) ListTodos() ([]models.Todo, error) {
-	rows, err := s.db.Query(`SELECT id, title, done, created_at FROM todos ORDER BY id`)
+func (s *Store) GetUserByUsername(username string) (models.User, bool, error) {
+	row := s.db.QueryRow(`SELECT id, username, password FROM users WHERE username = ?`, username)
+	var user models.User
+	if err := row.Scan(&user.ID, &user.Username, &user.Password); err != nil {
+		if err == sql.ErrNoRows {
+			return models.User{}, false, nil
+		}
+		return models.User{}, false, err
+	}
+	return user, true, nil
+}
+
+func (s *Store) ListTodos(userID uint, query models.ListTodosQuery) ([]models.Todo, error) {
+	sqlText := `SELECT id, user_id, title, done, created_at FROM todos WHERE user_id = ?`
+	args := []any{userID}
+	if query.Keyword != "" {
+		sqlText += ` AND instr(title, ?) > 0`
+		args = append(args, query.Keyword)
+	}
+	if query.Done != nil {
+		doneInt := 0
+		if *query.Done {
+			doneInt = 1
+		}
+		sqlText += ` AND done = ?`
+		args = append(args, doneInt)
+	}
+	sqlText += ` ORDER BY id`
+
+	rows, err := s.db.Query(sqlText, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -62,10 +143,11 @@ func (s *Store) ListTodos() ([]models.Todo, error) {
 	return todos, rows.Err()
 }
 
-func (s *Store) CreateTodo(title string) (models.Todo, error) {
+func (s *Store) CreateTodo(userID uint, title string) (models.Todo, error) {
 	now := time.Now()
 	res, err := s.db.Exec(
-		`INSERT INTO todos (title, done, created_at) VALUES (?, 0, ?)`,
+		`INSERT INTO todos (user_id, title, done, created_at) VALUES (?, ?, 0, ?)`,
+		userID,
 		title,
 		now.Format(time.RFC3339Nano),
 	)
@@ -78,14 +160,19 @@ func (s *Store) CreateTodo(title string) (models.Todo, error) {
 	}
 	return models.Todo{
 		ID:        uint(id),
+		UserID:    userID,
 		Title:     title,
 		Done:      false,
 		CreatedAt: now,
 	}, nil
 }
 
-func (s *Store) GetTodo(id uint) (models.Todo, bool, error) {
-	row := s.db.QueryRow(`SELECT id, title, done, created_at FROM todos WHERE id = ?`, id)
+func (s *Store) GetTodo(userID, id uint) (models.Todo, bool, error) {
+	row := s.db.QueryRow(
+		`SELECT id, user_id, title, done, created_at FROM todos WHERE user_id = ? AND id = ?`,
+		userID,
+		id,
+	)
 	todo, err := scanTodo(row)
 	if err == sql.ErrNoRows {
 		return models.Todo{}, false, nil
@@ -96,8 +183,8 @@ func (s *Store) GetTodo(id uint) (models.Todo, bool, error) {
 	return todo, true, nil
 }
 
-func (s *Store) UpdateTodo(id uint, title *string, done *bool) (models.Todo, bool, error) {
-	todo, ok, err := s.GetTodo(id)
+func (s *Store) UpdateTodo(userID, id uint, title *string, done *bool) (models.Todo, bool, error) {
+	todo, ok, err := s.GetTodo(userID, id)
 	if err != nil || !ok {
 		return models.Todo{}, ok, err
 	}
@@ -111,14 +198,20 @@ func (s *Store) UpdateTodo(id uint, title *string, done *bool) (models.Todo, boo
 	if todo.Done {
 		doneInt = 1
 	}
-	if _, err := s.db.Exec(`UPDATE todos SET title = ?, done = ? WHERE id = ?`, todo.Title, doneInt, id); err != nil {
+	if _, err := s.db.Exec(
+		`UPDATE todos SET title = ?, done = ? WHERE user_id = ? AND id = ?`,
+		todo.Title,
+		doneInt,
+		userID,
+		id,
+	); err != nil {
 		return models.Todo{}, false, err
 	}
 	return todo, true, nil
 }
 
-func (s *Store) DeleteTodo(id uint) (bool, error) {
-	res, err := s.db.Exec(`DELETE FROM todos WHERE id = ?`, id)
+func (s *Store) DeleteTodo(userID, id uint) (bool, error) {
+	res, err := s.db.Exec(`DELETE FROM todos WHERE user_id = ? AND id = ?`, userID, id)
 	if err != nil {
 		return false, err
 	}
@@ -137,7 +230,7 @@ func scanTodo(row rowScanner) (models.Todo, error) {
 	var todo models.Todo
 	var doneInt int
 	var created string
-	if err := row.Scan(&todo.ID, &todo.Title, &doneInt, &created); err != nil {
+	if err := row.Scan(&todo.ID, &todo.UserID, &todo.Title, &doneInt, &created); err != nil {
 		return models.Todo{}, err
 	}
 	todo.Done = doneInt != 0
